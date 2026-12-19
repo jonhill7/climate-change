@@ -257,6 +257,33 @@ h4 .kind { margin-left: 6px; }
 .kinds-grid p { font-size: 0.85rem; color: var(--fg-2); line-height: 1.5; }
 .viz-shadelabel { fill: var(--fg-3); font-family: var(--font-body); font-size: 10.5px; font-style: italic; }
 
+/* Inferred markers: chart labels and in-text chips that open a note */
+button.kind { background: none; font-family: var(--font-mono); cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; }
+button.kind::after { content: "?"; display: inline-grid; place-items: center; width: 12px; height: 12px; margin-left: 1px; border-radius: 50%; border: 1px solid currentColor; font-size: 9px; font-weight: 700; line-height: 1; letter-spacing: 0; }
+button.kind:hover, button.kind[aria-expanded="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
+.inf { display: inline-flex; align-items: center; gap: 3px; margin: 0 1px; padding: 0 5px; border: 1px dashed currentColor; border-radius: 4px; background: none; font-family: var(--font-mono); font-size: 0.66em; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.55; vertical-align: 0.15em; white-space: nowrap; cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; }
+.inf::after { content: "?"; font-weight: 700; }
+.inf.rec { color: var(--k-rec); }
+.inf.est { color: var(--k-est); border-style: dotted; }
+.inf.proj { color: var(--k-proj); border-style: solid; }
+.inf:hover, .inf[aria-expanded="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
+/* Give small markers a finger-sized hit area on touch screens without changing their look */
+@media (pointer: coarse) { .inf { position: relative; } .inf::before { content: ""; position: absolute; inset: -10px -4px; } button.kind { padding: 3px 8px; } }
+.hyp summary .verdict .inf { font-size: 0.62rem; margin-left: 2px; }
+
+.inf-pop { position: fixed; z-index: 50; width: min(460px, calc(100vw - 20px)); max-height: min(70vh, 640px); display: flex; flex-direction: column; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 40px rgb(0 0 0 / 0.22); font-size: 0.86rem; line-height: 1.5; }
+.inf-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 0 16px; }
+.inf-pop h4 { padding: 6px 16px 8px; font-size: 1.02rem; border-bottom: 1px solid var(--line); }
+.inf-close { width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: var(--fg-3); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.inf-close:hover { background: var(--surface-2); color: var(--fg); }
+.inf-pop-body { overflow-y: auto; overscroll-behavior: contain; padding: 10px 16px 14px; display: grid; gap: 12px; }
+.inf-pop h5 { margin: 0 0 4px; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg-3); }
+.inf-pop p, .inf-pop li { color: var(--fg-2); }
+.inf-pop ul { margin: 0; padding-left: 1.1em; display: grid; gap: 5px; }
+.inf-pop .inf-doubt { border-left: 3px solid var(--caution); padding-left: 10px; margin-left: -13px; }
+.inf-pop .inf-doubt h5 { color: var(--caution); }
+.inf-pop.sheet { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 78vh; border-radius: 14px 14px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+
 </style>
 
 
@@ -292,16 +319,16 @@ h4 .kind { margin-left: 6px; }
     <div class="stats" id="hero-stats">
       <div class="stat"><span class="k">Global temperature, latest full year <span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></span><span class="v" id="st-temp">…</span><span class="d" id="st-temp-d">Compared with the 1850–1900 average</span><span class="chip" data-status="igcc">checking</span></div>
       <div class="stat"><span class="k">Carbon dioxide at Mauna Loa <span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></span><span class="v" id="st-co2">…</span><span class="d" id="st-co2-d">Parts per million</span><span class="chip" data-status="co2">checking</span></div>
-      <div class="stat"><span class="k">Warming attributed to human activity <span class="kind est" title="Calculated from physical understanding and models, checked against observations">Estimated</span></span><span class="v" id="st-human">…</span><span class="d" id="st-human-d">Best estimate with likely range</span><span class="chip" data-status="attr">checking</span></div>
-      <div class="stat"><span class="k">Global sea level since 1901 <span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></span><span class="v" id="st-sea">…</span><span class="d" id="st-sea-d">Tide gauges and satellites</span><span class="chip" data-status="sea">checking</span></div>
+      <div class="stat"><span class="k">Warming attributed to human activity <button type="button" class="kind est" data-inf="attribution">Inferred · estimated</button></span><span class="v" id="st-human">…</span><span class="d" id="st-human-d">Best estimate with likely range</span><span class="chip" data-status="attr">checking</span></div>
+      <div class="stat"><span class="k">Global sea level since 1901 <span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><button type="button" class="kind rec" data-inf="sea-recon">Inferred · reconstructed</button></span><span class="v" id="st-sea">…</span><span class="d" id="st-sea-d">Tide gauges and satellites</span><span class="chip" data-status="sea">checking</span></div>
     </div>
     <div class="kinds" aria-label="Four kinds of numbers">
-      <div class="kinds-head"><h2 class="kinds-title">Four kinds of numbers</h2><p>Every chart is labelled with the kind of evidence behind it. They carry different levels of certainty and should not be compared as if they were the same thing.</p></div>
+      <div class="kinds-head"><h2 class="kinds-title">Four kinds of numbers</h2><p>Every chart is labelled with the kind of evidence behind it. They carry different levels of certainty and should not be compared as if they were the same thing. Only the first kind is a direct measurement. Wherever a chart or a number is inferred, its label opens a note (hover, click or tap) on how it is inferred, why scientists trust it, and the strongest reasons to be skeptical. In the text, inferred numbers carry a small <button type="button" class="inf rec" data-inf="g-rec">inferred</button> marker that does the same.</p></div>
       <div class="kinds-grid">
         <div><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><p>Read directly from instruments: thermometers, Mauna Loa air samples, tide gauges, satellites. Still processed (gaps filled, instruments cross-calibrated), and less complete further back in time.</p></div>
-        <div><span class="kind rec" title="Inferred from indirect evidence such as ice cores, tree rings, sediments or sparse early records">Reconstructed</span><p>Inferred indirectly: ice cores, tree rings, corals, sediments, sunspot counts. Usually averaged over decades to millennia, with dating and calibration errors, so short swings are smoothed out or lost.</p></div>
-        <div><span class="kind est" title="Calculated from physical understanding and models, checked against observations">Estimated</span><p>Calculated from physics and models, checked against observations: how strongly each factor pushes on climate, and how much warming each cause produced. Ranges reflect uncertainty in both.</p></div>
-        <div><span class="kind proj" title="Model projections that depend on assumed future emissions">Projected</span><p>Model results for assumed futures. They depend on emissions choices as well as on physics, so they are "if-then" statements, not forecasts.</p></div>
+        <div><button type="button" class="kind rec" data-inf="g-rec">Inferred · reconstructed</button><p>Inferred indirectly: ice cores, tree rings, corals, sediments, sunspot counts. Usually averaged over decades to millennia, with dating and calibration errors, so short swings are smoothed out or lost.</p></div>
+        <div><button type="button" class="kind est" data-inf="g-est">Inferred · estimated</button><p>Calculated from physics and models, checked against observations: how strongly each factor pushes on climate, and how much warming each cause produced. Ranges reflect uncertainty in both.</p></div>
+        <div><button type="button" class="kind proj" data-inf="g-proj">Projected</button><p>Model results for assumed futures. They depend on emissions choices as well as on physics, so they are "if-then" statements, not forecasts.</p></div>
       </div>
     </div>
     <div class="how">
@@ -358,13 +385,13 @@ h4 .kind { margin-left: 6px; }
     <p class="lede">Before about 1850 there are no global thermometer records. Earlier temperatures are <strong>reconstructed</strong> from natural archives such as ice cores, tree rings, corals and lake and ocean sediments. These are estimates, not measurements, and they differ from the modern record in ways that matter for any comparison.</p>
   </div>
   <div class="figure">
-    <div class="figure-head"><div><h3>Global temperature in past climates</h3><div class="kind-row"><span class="kind rec" title="Inferred from indirect evidence such as ice cores, tree rings, sediments or sparse early records">Reconstructed</span></div><div class="sub">Assessed ranges relative to 1850–1900, °C (IPCC AR6)</div></div></div>
+    <div class="figure-head"><div><h3>Global temperature in past climates</h3><div class="kind-row"><button type="button" class="kind rec" data-inf="paleo-temp">Inferred · reconstructed</button></div><div class="sub">Assessed ranges relative to 1850–1900, °C (IPCC AR6)</div></div></div>
     <div id="chart-paleo"></div>
     <p class="cap">Dots mark the IPCC's best estimate where one is given, otherwise the middle of its assessed range; whiskers show the assessed range<sup class="ref"><a href="#r2">2</a></sup><sup class="ref"><a href="#r28">28</a></sup>. <b>These are not like-for-like.</b> Past values are reconstructed averages over centuries to millennia. The red dot is a measured 10-year average, and the last row is a projection.</p>
   </div>
   <div class="grid-2">
     <div class="figure">
-      <div class="figure-head"><div><h3>What the modern record would look like as a proxy</h3><div class="kind-row"><span class="kind obs">Measured</span></div><div class="sub">The measured 1850–<span class="be-end">2025</span> record, averaged into blocks the way many proxies average time, °C vs 1850–1900</div></div></div>
+      <div class="figure-head"><div><h3>What the modern record would look like as a proxy</h3><div class="kind-row"><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></div><div class="sub">The measured 1850–<span class="be-end">2025</span> record, averaged into blocks the way many proxies average time, °C vs 1850–1900</div></div></div>
       <div class="controls"><span class="lbl">Averaging window</span><div class="seg" id="res-win"><button type="button" aria-pressed="true" data-v="1">1 year</button><button type="button" aria-pressed="false" data-v="30">30 years</button><button type="button" aria-pressed="false" data-v="100">100 years</button><button type="button" aria-pressed="false" data-v="999">Whole record</button></div></div>
       <div id="chart-res"></div>
       <p class="cap" id="res-cap">Pick a wider window to see what a lower-resolution record would keep.</p>
@@ -378,10 +405,10 @@ h4 .kind { margin-left: 6px; }
     </div>
   </div>
   <div class="facts">
-    <div class="fact"><h4>Bigger natural swings did happen</h4><p>Ice ages came and went on cycles of about 100,000 years, paced by slow changes in Earth's orbit and amplified by CO₂ and ice. Swings of 5–7 °C between glacial and warm periods are far larger than today's change.</p></div>
-    <div class="fact"><h4>But usually far more slowly</h4><p>Leaving the last ice age took about 10,000 years for roughly 6 °C, an average of under 0.1 °C per century. That is an average over a reconstruction, so faster regional jumps (such as those around Greenland at the end of the ice age) are not ruled out. The current rate is about 0.27 °C per decade<sup class="ref"><a href="#r1">1</a></sup>. The IPCC found that warming since 1970 has been faster than in any other 50-year period in at least 2,000 years<sup class="ref"><a href="#r2">2</a></sup>.</p></div>
-    <div class="fact"><h4>CO₂ is outside its recent natural range</h4><p>Ice cores show CO₂ between about 180 and 300 ppm over the past 800,000 years. It is now above 420 ppm, the highest in at least 2 million years<sup class="ref"><a href="#r2">2</a></sup>. The last time CO₂ was similar (mid-Pliocene, about 3 million years ago) the world was 2.5–4 °C warmer and seas were many metres higher.</p></div>
-    <div class="fact"><h4>Medieval warmth and the Little Ice Age</h4><p>These were real, but large-scale reconstructions find they were not globally synchronous: different regions peaked at different centuries. The current warming is happening in about 98% of the world at once<sup class="ref"><a href="#r23">23</a></sup>.</p></div>
+    <div class="fact"><h4>Bigger natural swings did happen</h4><p>Ice ages came and went on cycles of about 100,000 years, paced by slow changes in Earth's orbit and amplified by CO₂ and ice. Swings of 5–7 °C <button type="button" class="inf rec" data-inf="paleo-temp">inferred</button> between glacial and warm periods are far larger than today's change.</p></div>
+    <div class="fact"><h4>But usually far more slowly</h4><p>Leaving the last ice age took about 10,000 years for roughly 6 °C, an average of under 0.1 °C per century. <button type="button" class="inf rec" data-inf="paleo-rate">inferred</button> That is an average over a reconstruction, so faster regional jumps (such as those around Greenland at the end of the ice age) are not ruled out. The current rate is about 0.27 °C per decade<sup class="ref"><a href="#r1">1</a></sup> <button type="button" class="inf est" data-inf="attribution">inferred</button>. The IPCC found that warming since 1970 has been faster than in any other 50-year period in at least 2,000 years<sup class="ref"><a href="#r2">2</a></sup> <button type="button" class="inf rec" data-inf="paleo-rate">inferred</button>.</p></div>
+    <div class="fact"><h4>CO₂ is outside its recent natural range</h4><p>Ice cores show CO₂ between about 180 and 300 ppm over the past 800,000 years <button type="button" class="inf rec" data-inf="co2-800k">inferred</button>. It is now above 420 ppm, the highest in at least 2 million years<sup class="ref"><a href="#r2">2</a></sup> <button type="button" class="inf rec" data-inf="co2-deep">inferred</button>. The last time CO₂ was similar (mid-Pliocene, about 3 million years ago) the world was 2.5–4 °C warmer <button type="button" class="inf rec" data-inf="paleo-temp">inferred</button> and seas were many metres higher.</p></div>
+    <div class="fact"><h4>Medieval warmth and the Little Ice Age</h4><p>These were real, but large-scale reconstructions find they were not globally synchronous: different regions peaked at different centuries. The current warming is happening in about 98% of the world at once<sup class="ref"><a href="#r23">23</a></sup> <button type="button" class="inf rec" data-inf="pages2k">inferred</button>.</p></div>
   </div>
 </div></section>
 
@@ -394,13 +421,13 @@ h4 .kind { margin-left: 6px; }
   </div>
   <div class="grid-2">
     <div class="figure">
-      <div class="figure-head"><div><h3>Carbon dioxide in the air</h3><div class="kind-row"><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><span class="kind rec" title="Inferred from indirect evidence such as ice cores, tree rings, sediments or sparse early records">Reconstructed</span></div><div class="sub" id="co2-sub">Parts per million</div></div>
+      <div class="figure-head"><div><h3>Carbon dioxide in the air</h3><div class="kind-row"><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><button type="button" class="kind rec" data-inf="co2-ice">Inferred · reconstructed</button></div><div class="sub" id="co2-sub">Parts per million</div></div>
         <div class="seg" id="co2-range"><button type="button" aria-pressed="true" data-v="ml">Mauna Loa, monthly</button><button type="button" aria-pressed="false" data-v="long">Since 1750</button></div></div>
       <div id="chart-co2"></div>
       <p class="cap">Monthly readings from Mauna Loa Observatory, Hawaii (NOAA and Scripps)<sup class="ref"><a href="#r6">6</a></sup>; the zigzag is plants breathing in and out with the Northern Hemisphere seasons. The longer series joins ice-core and air measurements<sup class="ref"><a href="#r1">1</a></sup>. Ice-core CO₂ comes from real air trapped in bubbles, but the bubbles close slowly, so each sample blends several decades. That makes it a smoothed record, shown dashed.</p>
     </div>
     <div class="figure">
-      <div class="figure-head"><div><h3>Greenhouse gas emissions</h3><div class="kind-row"><span class="kind est" title="Calculated from physical understanding and models, checked against observations">Estimated</span></div><div class="sub">Billion tonnes of CO₂-equivalent per year</div></div></div>
+      <div class="figure-head"><div><h3>Greenhouse gas emissions</h3><div class="kind-row"><button type="button" class="kind est" data-inf="emissions">Inferred · estimated</button></div><div class="sub">Billion tonnes of CO₂-equivalent per year</div></div></div>
       <div id="chart-emis"></div>
       <div class="legend" id="emis-legend"></div>
       <p class="cap">Fossil fuels and industry dominate. Methane is the second largest. Emissions are still rising, though more slowly than in the 2000s<sup class="ref"><a href="#r1">1</a></sup>.</p>
@@ -409,7 +436,7 @@ h4 .kind { margin-left: 6px; }
 
   <div class="figure">
     <div class="figure-head">
-      <div><h3>Every forcing since 1750, stacked</h3><div class="kind-row"><span class="kind est" title="Calculated from physical understanding and models, checked against observations">Estimated</span></div><div class="sub">Effective radiative forcing, W/m², relative to 1750. Above zero warms, below zero cools.</div></div>
+      <div><h3>Every forcing since 1750, stacked</h3><div class="kind-row"><button type="button" class="kind est" data-inf="erf">Inferred · estimated</button></div><div class="sub">Effective radiative forcing, W/m², relative to 1750. Above zero warms, below zero cools.</div></div>
       <div class="controls" id="erf-toggles"></div>
     </div>
     <div id="chart-erf"></div>
@@ -418,13 +445,13 @@ h4 .kind { margin-left: 6px; }
 
   <div class="grid-2">
     <div class="figure">
-      <div class="figure-head"><div><h3>Size of each factor today</h3><div class="kind-row"><span class="kind est" title="Calculated from physical understanding and models, checked against observations">Estimated</span></div><div class="sub" id="erf-bars-sub">Forcing relative to 1750, W/m², with 5–95% range</div></div></div>
+      <div class="figure-head"><div><h3>Size of each factor today</h3><div class="kind-row"><button type="button" class="kind est" data-inf="erf">Inferred · estimated</button></div><div class="sub" id="erf-bars-sub">Forcing relative to 1750, W/m², with 5–95% range</div></div></div>
       <div id="chart-erf-bars"></div>
     </div>
     <div class="prose" style="align-content:start">
       <h3>Two human effects pull in opposite directions</h3>
-      <p><strong>Greenhouse gases</strong> (CO₂, methane, nitrous oxide, CFCs and others) add about <span class="num" id="txt-wmghg">3.6</span> W/m². CO₂ alone is about <span class="num" id="txt-co2erf">2.4</span> W/m², and its effect is well constrained by laboratory physics and satellite measurements.</p>
-      <p><strong>Aerosols</strong>, tiny particles mostly from burning sulfur-containing coal and oil, reflect sunlight and make clouds brighter. They offset roughly a quarter to a third of greenhouse warming. This is the <strong>largest uncertainty</strong> in the human influence: the 5–95% range runs from about <span class="num" id="txt-aer-lo">−1.7</span> to <span class="num" id="txt-aer-hi">−0.4</span> W/m².</p>
+      <p><strong>Greenhouse gases</strong> (CO₂, methane, nitrous oxide, CFCs and others) add about <span class="num" id="txt-wmghg">3.6</span> W/m². CO₂ alone is about <span class="num" id="txt-co2erf">2.4</span> W/m² <button type="button" class="inf est" data-inf="erf">inferred</button>, and its effect is well constrained by laboratory physics and satellite measurements.</p>
+      <p><strong>Aerosols</strong>, tiny particles mostly from burning sulfur-containing coal and oil, reflect sunlight and make clouds brighter. They offset roughly a quarter to a third of greenhouse warming. This is the <strong>largest uncertainty</strong> in the human influence: the 5–95% range runs from about <span class="num" id="txt-aer-lo">−1.7</span> to <span class="num" id="txt-aer-hi">−0.4</span> W/m² <button type="button" class="inf est" data-inf="aerosol">inferred</button>.</p>
       <p>As air pollution has been cleaned up (China since about 2010, and global shipping fuel rules in 2020) this cooling has weakened, which unmasks some warming.</p>
       <p><strong>Land use</strong> (mostly deforestation) has a small net cooling effect on reflected sunlight, but deforestation is also a major CO₂ source, counted under CO₂.</p>
     </div>
@@ -447,23 +474,23 @@ h4 .kind { margin-left: 6px; }
     </div>
     <div class="tabpanel" data-panel="sun">
       <div class="grid-2">
-        <div><h4 style="margin-bottom:6px">Sunlight reaching Earth (total solar irradiance), W/m² <span class="kind rec" title="Inferred from indirect evidence such as ice cores, tree rings, sediments or sparse early records">Reconstructed</span><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></h4><div id="chart-tsi"></div></div>
+        <div><h4 style="margin-bottom:6px">Sunlight reaching Earth (total solar irradiance), W/m² <button type="button" class="kind rec" data-inf="tsi-recon">Inferred · reconstructed</button><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></h4><div id="chart-tsi"></div></div>
         <div><h4 style="margin-bottom:6px">Global temperature, °C vs 1850–1900 (10-year average) <span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></h4><div id="chart-tsi-temp"></div></div>
       </div>
       <p class="cap">The Sun brightens and dims by about 0.1% over each 11-year cycle. It brightened slightly in the first half of the 1900s and has been flat to slightly dimmer since the 1980s, while temperature rose most steeply. Satellites have measured solar output directly since 1978; earlier values are reconstructed from sunspot counts and are less certain (shaded and dashed). Solar data: IGCC composite of satellite and reconstructed irradiance<sup class="ref"><a href="#r1">1</a></sup>.</p>
     </div>
     <div class="tabpanel" data-panel="volc" hidden>
-      <div class="kind-row"><span class="kind rec" title="Inferred from indirect evidence such as ice cores, tree rings, sediments or sparse early records">Reconstructed</span><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></div>
+      <div class="kind-row"><button type="button" class="kind rec" data-inf="volc-recon">Inferred · reconstructed</button><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></div>
       <div id="chart-volc"></div>
       <p class="cap">Stratospheric aerosol optical depth: how much sunlight volcanic haze blocks high in the atmosphere. Before satellites (1979) it is reconstructed from sulfate in ice cores and historical accounts. Large eruptions cool the globe by 0.1–0.5 °C for one to three years, then the haze settles out. They cannot cause a long-term warming trend; a quiet volcanic period can only cause a small, temporary rebound<sup class="ref"><a href="#r1">1</a></sup>.</p>
     </div>
     <div class="tabpanel" data-panel="ocean" hidden>
       <div class="grid-2">
-        <div><h4 style="margin-bottom:6px">Heat gained by the oceans since 1971, zettajoules <span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span></h4><div id="chart-ohc"></div></div>
+        <div><h4 style="margin-bottom:6px">Heat gained by the oceans since 1971, zettajoules <span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><button type="button" class="kind rec" data-inf="ohc">Inferred · reconstructed</button></h4><div id="chart-ohc"></div></div>
         <div class="prose" style="align-content:start">
           <p><strong>El Niño / La Niña (ENSO)</strong> swaps heat between the deep Pacific and the surface every 2–7 years, moving global temperature up or down by about 0.1–0.2 °C.</p>
           <p><strong>The Pacific Decadal Oscillation (PDO) and Atlantic Multidecadal Variability (AMO/AMV)</strong> are slower patterns lasting decades. They likely contributed to the 1940s warmth and the slower warming of 1998–2012.</p>
-          <p><strong>The key test:</strong> if the surface were warming because the ocean was releasing stored heat, ocean heat content would fall. Instead the oceans have gained a very large amount of heat, about <span class="num" id="txt-ohc">500</span> zettajoules since 1971<sup class="ref"><a href="#r1">1</a></sup>, roughly the energy of 15 times the world's yearly energy use every year. The whole system is gaining energy, which points to an outside push rather than heat being shuffled around.</p>
+          <p><strong>The key test:</strong> if the surface were warming because the ocean was releasing stored heat, ocean heat content would fall. Instead the oceans have gained a very large amount of heat, about <span class="num" id="txt-ohc">500</span> zettajoules since 1971<sup class="ref"><a href="#r1">1</a></sup> <button type="button" class="inf rec" data-inf="ohc">inferred</button>, roughly the energy of 15 times the world's yearly energy use every year. The whole system is gaining energy, which points to an outside push rather than heat being shuffled around.</p>
         </div>
       </div>
     </div>
@@ -471,11 +498,11 @@ h4 .kind { margin-left: 6px; }
       <div class="facts">
         <div class="fact"><h4>Milankovitch cycles</h4><p>Slow wobbles in Earth's tilt (41,000-year cycle), the shape of its orbit (100,000 years) and the direction its axis points (about 23,000 years) shift where and when sunlight falls. They pace the ice ages.</p></div>
         <div class="fact"><h4>The current orbital trend is slight cooling</h4><p>Northern summer sunshine has been slowly declining for about 10,000 years, which is why temperatures drifted gently downward through the last few thousand years before the industrial era.</p></div>
-        <div class="fact"><h4>Far too slow to matter this century</h4><p>Orbital changes act over thousands of years. Their effect over 150 years is negligible. Studies suggest the next ice age would not begin for at least 50,000 years, and later if CO₂ stays high<sup class="ref"><a href="#r25">25</a></sup>.</p></div>
+        <div class="fact"><h4>Far too slow to matter this century</h4><p>Orbital changes act over thousands of years. Their effect over 150 years is negligible. Studies suggest the next ice age would not begin for at least 50,000 years, and later if CO₂ stays high<sup class="ref"><a href="#r25">25</a></sup> <button type="button" class="inf proj" data-inf="glacial">projected</button>.</p></div>
       </div>
     </div>
   </div>
-  <div class="callout"><strong>Net natural forcing today:</strong> solar plus volcanic adds about <span class="num" id="txt-nat-erf">+0.3</span> W/m² relative to 1750, versus about <span class="num" id="txt-anth-erf">+3.1</span> W/m² from human activity<sup class="ref"><a href="#r1">1</a></sup>. The natural number is mostly a quiet volcanic period compared with the long-term average, which is temporary.</div>
+  <div class="callout"><strong>Net natural forcing today:</strong> solar plus volcanic adds about <span class="num" id="txt-nat-erf">+0.3</span> W/m² relative to 1750, versus about <span class="num" id="txt-anth-erf">+3.1</span> W/m² from human activity<sup class="ref"><a href="#r1">1</a></sup> <button type="button" class="inf est" data-inf="erf">inferred</button>. The natural number is mostly a quiet volcanic period compared with the long-term average, which is temporary.</div>
 </div></section>
 
 <!-- 5. ATTRIBUTION -->
@@ -487,7 +514,7 @@ h4 .kind { margin-left: 6px; }
   </div>
   <div class="figure">
     <div class="figure-head">
-      <div><h3>Observed warming versus its estimated causes</h3><div class="kind-row"><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><span class="kind est" title="Calculated from physical understanding and models, checked against observations">Estimated</span></div><div class="sub">°C relative to 1850–1900; shaded bands are 5–95% ranges</div></div>
+      <div><h3>Observed warming versus its estimated causes</h3><div class="kind-row"><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><button type="button" class="kind est" data-inf="attribution">Inferred · estimated</button></div><div class="sub">°C relative to 1850–1900; shaded bands are 5–95% ranges</div></div>
       <div class="controls"><span class="lbl">Method</span><div class="seg" id="attr-method"><button type="button" aria-pressed="true" data-v="walsh">Global Warming Index</button><button type="button" aria-pressed="false" data-v="gillett">Regression</button><button type="button" aria-pressed="false" data-v="ribes">Kriging</button></div></div>
     </div>
     <div class="controls" id="attr-toggles"></div>
@@ -496,12 +523,12 @@ h4 .kind { margin-left: 6px; }
   </div>
   <div class="grid-2">
     <div class="figure">
-      <div class="figure-head"><div><h3>The split for <span id="attr-year">2025</span></h3><div class="kind-row"><span class="kind est" title="Calculated from physical understanding and models, checked against observations">Estimated</span></div><div class="sub">Assessed contribution to warming since 1850–1900, °C</div></div></div>
+      <div class="figure-head"><div><h3>The split for <span id="attr-year">2025</span></h3><div class="kind-row"><button type="button" class="kind est" data-inf="attribution">Inferred · estimated</button></div><div class="sub">Assessed contribution to warming since 1850–1900, °C</div></div></div>
       <div id="chart-attr-bars"></div>
       <p class="cap">Best estimates with 5–95% ranges from the IGCC 2025 multi-method assessment<sup class="ref"><a href="#r1">1</a></sup>. Year-to-year natural variability (El Niño, etc.) adds roughly ±0.2 °C on top in any single year.</p>
     </div>
     <div class="figure">
-      <div class="figure-head"><div><h3>Warming by what was emitted</h3><div class="kind-row"><span class="kind est" title="Calculated from physical understanding and models, checked against observations">Estimated</span></div><div class="sub">°C of warming in 2019 relative to 1750, by emitted substance</div></div></div>
+      <div class="figure-head"><div><h3>Warming by what was emitted</h3><div class="kind-row"><button type="button" class="kind est" data-inf="species">Inferred · estimated</button></div><div class="sub">°C of warming in 2019 relative to 1750, by emitted substance</div></div></div>
       <div id="chart-species"></div>
       <p class="cap">Grouped by what comes out of the tailpipe or smokestack, as in IPCC AR6 Figure SPM.2. Sulfur dioxide (SO₂) has masked a large share of warming. Data: IGCC (Hausfather)<sup class="ref"><a href="#r1">1</a></sup>.</p>
     </div>
@@ -526,7 +553,7 @@ h4 .kind { margin-left: 6px; }
   <div class="hyps" id="hyps">
 
     <details class="hyp" id="h-natural">
-      <summary><h3>“It's a natural trend, a recovery from the Little Ice Age”</h3><span class="q">Could the warming since 1850 be mainly a natural rebound or long cycle?</span><span class="verdict"><b>~0.0 °C</b>natural forcing contribution, ±0.2 °C internal variability</span></summary>
+      <summary><h3>“It's a natural trend, a recovery from the Little Ice Age”</h3><span class="q">Could the warming since 1850 be mainly a natural rebound or long cycle?</span><span class="verdict"><b>~0.0 °C</b>natural forcing contribution, ±0.2 °C internal variability <button type="button" class="inf est" data-inf="attribution">inferred</button></span></summary>
       <div class="hyp-body">
         <p class="hyp-claim">The claim: climate always changes. The 1850s were at the tail of the Little Ice Age (roughly 1450–1850), and the warming since is a return toward medieval or Roman-era warmth, possibly part of a millennial cycle.</p>
         <div class="hyp-cols">
@@ -540,7 +567,7 @@ h4 .kind { margin-left: 6px; }
             <li>The ocean is gaining heat at every depth measured, so heat is not just being moved around within the system.</li>
             <li>Orbital forcing has been nudging the climate cooler for several thousand years.</li>
             <li>Past warm periods were regional and occurred at different times in different places; the present warming is global and simultaneous<sup class="ref"><a href="#r23">23</a></sup>.</li>
-            <li>Recent decades are warmer than any multi-century period in more than 100,000 years<sup class="ref"><a href="#r2">2</a></sup>.</li>
+            <li>Recent decades are warmer than any multi-century period in more than 100,000 years<sup class="ref"><a href="#r2">2</a></sup> <button type="button" class="inf rec" data-inf="paleo-rate">inferred</button>.</li>
           </ul></div>
         </div>
         <div class="hyp-est"><strong>Current best estimate</strong><span>Natural forcings (solar and volcanic) contributed <span class="num" id="h-nat-val">+0.04 °C</span> (5–95%: −0.1 to +0.2 °C) of the warming to <span class="hy">2025</span>; internal variability likely adds or subtracts up to about 0.2 °C<sup class="ref"><a href="#r1">1</a></sup><sup class="ref"><a href="#r2">2</a></sup>. Natural factors matter a lot for year-to-year and decade-to-decade swings, much less for the century-scale trend.</span></div>
@@ -548,7 +575,7 @@ h4 .kind { margin-left: 6px; }
     </details>
 
     <details class="hyp" id="h-sun">
-      <summary><h3>“The Sun is the main driver”</h3><span class="q">Including the idea that cosmic rays, modulated by the Sun, change cloud cover</span><span class="verdict"><b>±0.1 °C</b>solar and volcanic contribution, 1850–1900 to 2010–2019</span></summary>
+      <summary><h3>“The Sun is the main driver”</h3><span class="q">Including the idea that cosmic rays, modulated by the Sun, change cloud cover</span><span class="verdict"><b>±0.1 °C</b>solar and volcanic contribution, 1850–1900 to 2010–2019 <button type="button" class="inf est" data-inf="attribution">inferred</button></span></summary>
       <div class="hyp-body">
         <p class="hyp-claim">The claim: solar activity rose through the 20th century to a "grand maximum", and either directly (brighter Sun) or indirectly (fewer cosmic rays, fewer low clouds) caused most of the warming. Some researchers argue that the solar records chosen by the IPCC understate solar variability, and that with other solar reconstructions and rural-only temperature records, the Sun could explain much of the warming<sup class="ref"><a href="#r21">21</a></sup>.</p>
         <div class="hyp-cols">
@@ -570,7 +597,7 @@ h4 .kind { margin-left: 6px; }
     </details>
 
     <details class="hyp" id="h-ocean">
-      <summary><h3>“Ocean cycles like the AMO and PDO explain it”</h3><span class="q">Could slow ocean oscillations be lifting surface temperatures?</span><span class="verdict"><b>±0.2 °C</b>likely range for internal variability since 1850–1900</span></summary>
+      <summary><h3>“Ocean cycles like the AMO and PDO explain it”</h3><span class="q">Could slow ocean oscillations be lifting surface temperatures?</span><span class="verdict"><b>±0.2 °C</b>likely range for internal variability since 1850–1900 <button type="button" class="inf est" data-inf="internal-var">inferred</button></span></summary>
       <div class="hyp-body">
         <p class="hyp-claim">The claim: the Atlantic and Pacific have multidecadal rhythms (roughly 60–70 years) that happened to be in warm phases recently. Some authors fit cycles of this kind to the temperature record and conclude that the human contribution is overstated.</p>
         <div class="hyp-cols">
@@ -591,7 +618,7 @@ h4 .kind { margin-left: 6px; }
     </details>
 
     <details class="hyp" id="h-hunga">
-      <summary><h3>“Water vapour from the 2022 Hunga Tonga eruption caused the recent heat”</h3><span class="q">Did the underwater volcano's huge injection of water warm the planet in 2023–2024?</span><span class="verdict"><b>≈ 0 °C</b>net global effect; slight cooling in 2022–23 is the more common finding</span></summary>
+      <summary><h3>“Water vapour from the 2022 Hunga Tonga eruption caused the recent heat”</h3><span class="q">Did the underwater volcano's huge injection of water warm the planet in 2023–2024?</span><span class="verdict"><b>≈ 0 °C</b>net global effect; slight cooling in 2022–23 is the more common finding <button type="button" class="inf est" data-inf="hunga">inferred</button></span></summary>
       <div class="hyp-body">
         <p class="hyp-claim">The claim: in January 2022 the Hunga Tonga–Hunga Ha'apai volcano blasted an unprecedented amount of water into the stratosphere, about 146 million tonnes, raising stratospheric water vapour by roughly 10%<sup class="ref"><a href="#r7">7</a></sup>. Water vapour is a greenhouse gas, and the record heat of 2023–2024 followed.</p>
         <div class="hyp-cols">
@@ -608,7 +635,7 @@ h4 .kind { margin-left: 6px; }
           </ul></div>
         </div>
         <div class="figure" style="padding:12px 12px 8px">
-          <div class="figure-head"><div><h4>Hunga's forcing next to the human total <span class="kind est" title="Calculated from physical understanding and models, checked against observations">Estimated</span></h4><div class="sub">W/m². Hunga values are changes relative to 2021, from the IGCC volcanic series</div></div></div>
+          <div class="figure-head"><div><h4>Hunga's forcing next to the human total <button type="button" class="kind est" data-inf="hunga">Inferred · estimated</button></h4><div class="sub">W/m². Hunga values are changes relative to 2021, from the IGCC volcanic series</div></div></div>
           <div id="chart-hunga"></div>
         </div>
         <div class="hyp-est"><strong>Current best estimate</strong><span>Net effect on global temperature small, a few hundredths of a degree either way. Most studies find slight net cooling in the first two years and a near-zero or slightly positive effect after the sulfate cleared<sup class="ref"><a href="#r8">8</a></sup><sup class="ref"><a href="#r9">9</a></sup><sup class="ref"><a href="#r10">10</a></sup>. The 2023–2024 jump is better explained by El Niño, the solar maximum, cleaner shipping fuel and reduced low cloud (see the last card).</span></div>
@@ -616,7 +643,7 @@ h4 .kind { margin-left: 6px; }
     </details>
 
     <details class="hyp" id="h-sens">
-      <summary><h3>“CO₂'s effect is saturated, or climate sensitivity is low”</h3><span class="q">Does adding more CO₂ still matter, and how much warming per doubling?</span><span class="verdict"><b>3 °C</b>per CO₂ doubling, likely 2.5–4 °C (IPCC AR6)</span></summary>
+      <summary><h3>“CO₂'s effect is saturated, or climate sensitivity is low”</h3><span class="q">Does adding more CO₂ still matter, and how much warming per doubling?</span><span class="verdict"><b>3 °C</b>per CO₂ doubling, likely 2.5–4 °C (IPCC AR6) <button type="button" class="inf est" data-inf="ecs">inferred</button></span></summary>
       <div class="hyp-body">
         <p class="hyp-claim">The claim: CO₂ already absorbs nearly all the infrared it can, so more CO₂ adds little. A related, more technical claim is that the climate's sensitivity (warming per doubling of CO₂) is at the low end, around 1.5–2 °C, based on observed warming and energy budgets<sup class="ref"><a href="#r18">18</a></sup>.</p>
         <div class="hyp-cols">
@@ -675,12 +702,12 @@ h4 .kind { margin-left: 6px; }
             <li>Volcanoes emit roughly 0.3–0.4 billion tonnes of CO₂ a year, around 1% of human emissions<sup class="ref"><a href="#r24">24</a></sup>.</li>
           </ul></div>
         </div>
-        <div class="hyp-est"><strong>Current best estimate</strong><span>The rise from about 278 ppm in 1750 to over 420 ppm today is attributed essentially entirely to human emissions. The ice-age lag is real, and it shows that CO₂ acts as both a cause and an amplifier of warming<sup class="ref"><a href="#r2">2</a></sup>.</span></div>
+        <div class="hyp-est"><strong>Current best estimate</strong><span>The rise from about 278 ppm in 1750 <button type="button" class="inf rec" data-inf="co2-ice">inferred</button> to over 420 ppm today is attributed essentially entirely to human emissions. The ice-age lag is real, and it shows that CO₂ acts as both a cause and an amplifier of warming<sup class="ref"><a href="#r2">2</a></sup>.</span></div>
       </div>
     </details>
 
     <details class="hyp" id="h-accel">
-      <summary><h3>“Warming is accelerating much faster than the mainstream estimate”</h3><span class="q">A claim from the other direction: are official estimates too reassuring?</span><span class="verdict"><b>~0.27 °C</b>per decade human-induced rate (IGCC); faster than before, debated how much</span></summary>
+      <summary><h3>“Warming is accelerating much faster than the mainstream estimate”</h3><span class="q">A claim from the other direction: are official estimates too reassuring?</span><span class="verdict"><b>~0.27 °C</b>per decade human-induced rate (IGCC); faster than before, debated how much <button type="button" class="inf est" data-inf="attribution">inferred</button></span></summary>
       <div class="hyp-body">
         <p class="hyp-claim">The claim: some scientists, notably James Hansen and colleagues, argue that climate sensitivity is about 4.5 °C, that cleaner air is unmasking more warming than assumed, and that warming has accelerated to around 0.3–0.4 °C per decade<sup class="ref"><a href="#r22">22</a></sup>. The 2023–2024 jump is presented as evidence.</p>
         <div class="hyp-cols">
@@ -700,7 +727,7 @@ h4 .kind { margin-left: 6px; }
     </details>
 
     <details class="hyp" id="h-worst">
-      <summary><h3>“We are on track for the worst-case scenario”</h3><span class="q">Another claim from the other direction: is 4–5 °C by 2100 the expected outcome?</span><span class="verdict"><b>~2.8 °C</b>by 2100 with current policies (UNEP 2025)</span></summary>
+      <summary><h3>“We are on track for the worst-case scenario”</h3><span class="q">Another claim from the other direction: is 4–5 °C by 2100 the expected outcome?</span><span class="verdict"><b>~2.8 °C</b>by 2100 with current policies (UNEP 2025) <button type="button" class="inf proj" data-inf="policy">projected</button></span></summary>
       <div class="hyp-body">
         <p class="hyp-claim">The claim: the high-emissions scenario (SSP5-8.5, or the older RCP8.5) is "business as usual", so 4–5 °C of warming this century is where we are headed.</p>
         <div class="hyp-cols">
@@ -730,12 +757,12 @@ h4 .kind { margin-left: 6px; }
   </div>
   <div class="grid-2">
     <div class="figure">
-      <div class="figure-head"><div><h3>Global mean sea level</h3><div class="kind-row"><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><span class="kind rec" title="Inferred from indirect evidence such as ice cores, tree rings, sediments or sparse early records">Reconstructed</span></div><div class="sub">Centimetres relative to the 1995–2014 average; shading is ±1 standard deviation</div></div></div>
+      <div class="figure-head"><div><h3>Global mean sea level</h3><div class="kind-row"><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><button type="button" class="kind rec" data-inf="sea-recon">Inferred · reconstructed</button></div><div class="sub">Centimetres relative to the 1995–2014 average; shading is ±1 standard deviation</div></div></div>
       <div id="chart-sea"></div>
-      <p class="cap">Before 1993 the global average is reconstructed from a few hundred unevenly spread tide gauges, hence the wider band. From 1993 satellites measure it almost globally. The rate has roughly tripled, from about 1.3 mm per year in 1901–1971 to over 4 mm per year in the last decade<sup class="ref"><a href="#r1">1</a></sup><sup class="ref"><a href="#r2">2</a></sup>.</p>
+      <p class="cap">Before 1993 the global average is reconstructed from a few hundred unevenly spread tide gauges, hence the wider band. From 1993 satellites measure it almost globally. The rate has roughly tripled, from about 1.3 mm per year in 1901–1971 to over 4 mm per year in the last decade<sup class="ref"><a href="#r1">1</a></sup><sup class="ref"><a href="#r2">2</a></sup> <button type="button" class="inf rec" data-inf="sea-recon">inferred</button>.</p>
     </div>
     <div class="figure">
-      <div class="figure-head"><div><h3>Heat stored in the ocean</h3><div class="kind-row"><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><span class="kind rec" title="Inferred from indirect evidence such as ice cores, tree rings, sediments or sparse early records">Reconstructed</span></div><div class="sub">Zettajoules (10²¹ J) gained since 1971, full depth</div></div></div>
+      <div class="figure-head"><div><h3>Heat stored in the ocean</h3><div class="kind-row"><span class="kind obs" title="Direct instrument measurements, combined and quality-controlled">Measured</span><button type="button" class="kind rec" data-inf="ohc">Inferred · reconstructed</button></div><div class="sub">Zettajoules (10²¹ J) gained since 1971, full depth</div></div></div>
       <div id="chart-ohc2"></div>
       <p class="cap">Before the mid-2000s the deep ocean was sampled sparsely by ships, so early values partly rely on gap-filling; since then about 4,000 Argo floats measure it routinely. Shading is the uncertainty. Data: IGCC 2025 (von Schuckmann, Palmer)<sup class="ref"><a href="#r1">1</a></sup>.</p>
     </div>
@@ -756,7 +783,7 @@ h4 .kind { margin-left: 6px; }
   </div>
   <div class="figure">
     <div class="figure-head">
-      <div><h3>Projected global warming by scenario</h3><div class="kind-row"><span class="kind proj" title="Model projections that depend on assumed future emissions">Projected</span></div><div class="sub">20-year averages, °C relative to 1850–1900; shading is the very likely (5–95%) range</div></div>
+      <div><h3>Projected global warming by scenario</h3><div class="kind-row"><button type="button" class="kind proj" data-inf="scenarios">Projected</button></div><div class="sub">20-year averages, °C relative to 1850–1900; shading is the very likely (5–95%) range</div></div>
     </div>
     <div class="scen-chips controls" id="scen-chips"></div>
     <div id="chart-future"></div>
@@ -765,12 +792,12 @@ h4 .kind { margin-left: 6px; }
   </div>
   <div class="grid-2">
     <div class="figure">
-      <div class="figure-head"><div><h3>Where do today's policies point?</h3><div class="kind-row"><span class="kind proj" title="Model projections that depend on assumed future emissions">Projected</span></div><div class="sub">Warming around 2100, °C relative to 1850–1900</div></div></div>
+      <div class="figure-head"><div><h3>Where do today's policies point?</h3><div class="kind-row"><button type="button" class="kind proj" data-inf="policy">Projected</button></div><div class="sub">Warming around 2100, °C relative to 1850–1900</div></div></div>
       <div id="chart-policy"></div>
       <p class="cap">Scenario values: IPCC AR6 (2081–2100). Policy estimates: UNEP Emissions Gap Report 2025<sup class="ref"><a href="#r14">14</a></sup>, central values; independent trackers give similar numbers.</p>
     </div>
     <div class="figure">
-      <div class="figure-head"><div><h3>What each level of warming means for extremes</h3><div class="kind-row"><span class="kind proj" title="Model projections that depend on assumed future emissions">Projected</span></div><div class="sub">Compared with the 1850–1900 climate (IPCC AR6, Figure SPM.6)</div></div></div>
+      <div class="figure-head"><div><h3>What each level of warming means for extremes</h3><div class="kind-row"><button type="button" class="kind proj" data-inf="extremes">Projected</button></div><div class="sub">Compared with the 1850–1900 climate (IPCC AR6, Figure SPM.6)</div></div></div>
       <div class="table-wrap"><table>
         <thead><tr><th>Global warming</th><th>Once-a-decade heat extreme</th><th>Once-a-decade heavy rain</th><th>Once-a-decade farm drought</th></tr></thead>
         <tbody>
@@ -801,13 +828,13 @@ h4 .kind { margin-left: 6px; }
       <li>The world has warmed about <span class="num" id="bl-warm">1.3–1.4</span> °C since 1850–1900; independent records agree.</li>
       <li>The rise in CO₂ is from human activity.</li>
       <li>Greenhouse gases trap heat; this is laboratory physics, measured from space and the ground.</li>
-      <li>Most of the warming since 1950 is human-caused. Best estimates put the human share at roughly all of it, with natural factors close to zero net.</li>
+      <li>Most of the warming since 1950 is human-caused. Best estimates put the human share at roughly all of it, with natural factors close to zero net. <button type="button" class="inf est" data-inf="attribution">inferred</button></li>
       <li>The oceans are gaining heat and sea level is rising faster.</li>
     </ul></div>
     <div class="rung"><h3><span class="dots">●●○</span> Likely, with a range</h3><ul>
-      <li>Doubling CO₂ brings about 2.5–4 °C of eventual warming.</li>
-      <li>Current policies point to roughly 2.5–3 °C by 2100.</li>
-      <li>Aerosol pollution has hidden roughly 0.3–0.5 °C of warming; cleaner air reveals some of it.</li>
+      <li>Doubling CO₂ brings about 2.5–4 °C of eventual warming. <button type="button" class="inf est" data-inf="ecs">inferred</button></li>
+      <li>Current policies point to roughly 2.5–3 °C by 2100. <button type="button" class="inf proj" data-inf="policy">projected</button></li>
+      <li>Aerosol pollution has hidden roughly 0.3–0.5 °C of warming <button type="button" class="inf est" data-inf="aerosol">inferred</button>; cleaner air reveals some of it.</li>
       <li>Hot extremes will keep becoming more frequent with each increment of warming.</li>
     </ul></div>
     <div class="rung"><h3><span class="dots">●○○</span> Genuinely uncertain</h3><ul>
@@ -1829,7 +1856,7 @@ window.CLIMATE_SNAPSHOT = {"built":"2026-12-15","sources":{"igcc_gmst":"https://
     setText("#st-temp-d", `${t[0]} vs 1850–1900. ${max[0] === t[0] ? "The warmest year on record." : `Record so far: ${max[0]} at ${f2(max[1])} °C.`}`);
     const c = D.co2_monthly[D.co2_monthly.length - 1];
     $("#st-co2").innerHTML = `${c[1].toFixed(1)}<small>ppm</small>`;
-    setText("#st-co2-d", `${ymLabel(monthToX(c[0]))}. About 278 ppm before industrialization.`);
+    $("#st-co2-d").innerHTML = `${ymLabel(monthToX(c[0]))}. About 278 ppm before industrialization <button type="button" class="inf rec" data-inf="co2-ice">inferred</button>.`;
     const H = headline();
     $("#st-human").innerHTML = `${f2(H.ant[1])}<small>°C</small>`;
     setText("#st-human-d", `${H.year}, 5–95% range ${plain(H.ant[0])} to ${plain(H.ant[2])} °C. Natural forcing: ${f2(H.nat[1])} °C.`);
@@ -1856,10 +1883,14 @@ window.CLIMATE_SNAPSHOT = {"built":"2026-12-15","sources":{"igcc_gmst":"https://
     { key: "tsi", name: "Solar irradiance and volcanic aerosol", kinds: ["obs", "rec"], provider: "IGCC forcing time series", latest: () => String(lastOf(D.tsi)[0]) },
     { key: "fixed", name: "Projections, paleoclimate ranges, extremes", kinds: ["proj", "rec"], provider: "IPCC AR6 (2021), UNEP (2025)", latest: () => "Published assessments" },
   ];
-  const KIND = { obs: '<span class="kind obs">Measured</span>', rec: '<span class="kind rec">Reconstructed</span>', est: '<span class="kind est">Estimated</span>', proj: '<span class="kind proj">Projected</span>' };
+  // Inferred kinds open a note (site/inferred.js); each dataset points at the note that fits it.
+  const KIND_LABEL = { rec: "Inferred · reconstructed", est: "Inferred · estimated", proj: "Projected" };
+  const INF_FOR = { erf: { est: "erf", rec: "co2-ice" }, attr: { est: "attribution" }, sea: { rec: "sea-recon" }, ocean: { rec: "ohc" }, tsi: { rec: "tsi-recon" }, fixed: { proj: "scenarios", rec: "paleo-temp" } };
+  const KIND = (k, key) => k === "obs" ? '<span class="kind obs">Measured</span>'
+    : `<button type="button" class="kind ${k}" data-inf="${(INF_FOR[key] || {})[k] || "g-" + k}">${KIND_LABEL[k]}</button>`;
   function drawStatus() {
     const chip = (st) => (st === "live" ? '<span class="chip live">live</span>' : st === "snap" ? `<span class="chip snap">snapshot ${S.built}</span>` : '<span class="chip">published values</span>');
-    $("#data-table tbody").innerHTML = DATASETS.map((d) => `<tr><td>${d.name}</td><td><div class="kind-row">${(d.kinds || []).map((k) => KIND[k]).join("")}</div></td><td>${d.provider}</td><td class="n">${d.latest()}</td><td>${chip(status[d.key] || "fixed")}</td></tr>`).join("");
+    $("#data-table tbody").innerHTML = DATASETS.map((d) => `<tr><td>${d.name}</td><td><div class="kind-row">${(d.kinds || []).map((k) => KIND(k, d.key)).join("")}</div></td><td>${d.provider}</td><td class="n">${d.latest()}</td><td>${chip(status[d.key] || "fixed")}</td></tr>`).join("");
     const map = { igcc: "igcc", co2: "co2", attr: "attr", sea: "sea" };
     $$("[data-status]").forEach((n) => {
       const st = status[map[n.dataset.status]];
@@ -2043,6 +2074,521 @@ window.CLIMATE_SNAPSHOT = {"built":"2026-12-15","sources":{"igcc_gmst":"https://
 
   drawAll();
   goLive();
+})();
+
+</script>
+<script>
+/* Notes for every inferred (not directly measured) figure on the page.
+   Each note says how the value is inferred, why it is believed to be accurate,
+   and the strongest specific reasons to be skeptical of it.
+   Markup: any element with data-inf="<key>" opens the note on hover, click or tap. */
+window.INFERRED = {
+  /* ---------- Generic notes (legend and data table) ---------- */
+  "g-rec": {
+    kind: "rec", title: "Reconstructed values",
+    how: "Natural archives record the climate indirectly. Ice traps air bubbles, tree rings grow wider or denser in warm summers, shells and corals take up chemicals in proportions that depend on water temperature, and pollen shows which plants grew. Scientists calibrate each archive against the period where it overlaps with instruments, date its layers, and translate it into a climate value.",
+    trust: [
+      "Different archives (ice, trees, corals, sediments, boreholes, glacier lengths) rest on different physics and chemistry, yet tell broadly the same story.",
+      "Where reconstructions overlap with instruments, they can be checked, and the calibration can be tested on data held back from the fit.",
+      "Large, slow changes such as ice ages are far bigger than the errors, so their size and timing are not in doubt.",
+    ],
+    doubt: [
+      "Calibration assumes the archive responded to climate in the past the same way it does today, which cannot be tested directly.",
+      "Most archives blend decades to millennia into each value, so short spikes and dips can be flattened or lost entirely.",
+      "Many proxies record one season or one region, so treating them as annual global averages adds error that is hard to size.",
+      "Dating errors from decades to thousands of years blur comparisons between records and can make real events look smaller when records are averaged.",
+    ],
+  },
+  "g-est": {
+    kind: "est", title: "Estimated values",
+    how: "These numbers are calculated rather than read from an instrument. They combine measured inputs (gas concentrations, temperatures, satellite data) with physics and climate models, then are checked against observations.",
+    trust: [
+      "The underlying physics (how gases absorb infrared, how energy is conserved) is tested in laboratories and measured from space.",
+      "Several independent groups and methods produce overlapping answers.",
+      "Published ranges are meant to include the known uncertainties, and they are revised as new data arrive.",
+    ],
+    doubt: [
+      "Models share assumptions and code heritage, so agreement between them is not fully independent evidence.",
+      "Some inputs, especially aerosol and cloud effects, are uncertain, and the outputs inherit that uncertainty.",
+      "Estimates are usually tuned or checked against the same observed record they are later used to explain, which risks circular reasoning.",
+    ],
+  },
+  "g-proj": {
+    kind: "proj", title: "Projected values",
+    how: "Projections run assumed future emissions through climate models and simpler emulators that are constrained by past observations. They answer \"if emissions follow this path, how much warming is likely?\" and say nothing about which path people will choose.",
+    trust: [
+      "Projections made since the 1970s have mostly matched the warming that followed, once the emissions that actually happened are fed in.",
+      "The core relationship (warming roughly in proportion to total CO₂ emitted) appears in simple physics, complex models and the observed record.",
+    ],
+    doubt: [
+      "Future emissions depend on economics, technology and politics, which no physical model can predict.",
+      "Models share known biases, such as failing to reproduce some observed regional patterns, which could affect future warming.",
+      "Processes left out of most models (permafrost carbon, ice-sheet collapse) mean ranges could be too narrow, in either direction for some processes.",
+    ],
+  },
+
+  /* ---------- Carbon dioxide ---------- */
+  "co2-ice": {
+    kind: "rec", title: "CO₂ before 1958 (about 278–280 ppm in 1750)",
+    how: "As snow piles up on ice sheets it compacts into ice and seals off small bubbles of air. Scientists drill cores, date the layers, crush or melt samples in a vacuum and measure the CO₂ in the released air. The CO₂ itself is measured directly: it is real old air. What is inferred is the age of the air and how faithfully the bubbles kept the original value. Most of the 1750–1958 curve comes from Law Dome in Antarctica, where snow falls fast, so bubbles seal within about a decade.",
+    trust: [
+      "Law Dome's youngest ice and the air in its overlying snow (firn) overlap with direct air measurements from Mauna Loa, the South Pole and Cape Grim, and match them to within about 1 ppm.",
+      "Cores from different Antarctic sites, drilled by different teams (Law Dome, WAIS Divide, Dronning Maud Land, South Pole), agree within a few ppm for the last 1,000 years.",
+      "Law Dome is detailed enough to show a small CO₂ dip of about 7 ppm around 1600, so a decades-long rise or fall of more than a few ppm would show up.",
+      "Carbon isotopes in the same bubbles shift in the way fossil and land carbon would shift them, which fits independent emissions records.",
+    ],
+    doubt: [
+      "Fossil leaves grow fewer breathing pores (stomata) when CO₂ is high. Some stomata studies (for example Wagner and colleagues, 1999 and 2002) found CO₂ swings of 10–30 ppm over centuries, larger than the ice shows. That would mean ice cores smooth more than claimed. Critics answer that stomata also respond to light, water and local CO₂ near the forest floor, and the calibration spread is wide.",
+      "Over 90,000 chemical measurements of air from 1812–1961, compiled by Ernst-Georg Beck (2007), show values of 300–400+ ppm, including a peak in the early 1940s. The usual answer is that these were taken near the ground in cities, fields and labs, where CO₂ varies wildly, with methods far less precise than modern ones. No ocean or isotope record shows a 1940s spike, and a rise and fall of that size within a decade has no known carbon source or sink.",
+      "Greenland ice gives CO₂ values that are too high and erratic, because carbonate dust and organic matter react in the ice. This shows ice can alter its trapped air under some conditions. Antarctica has far less dust, which is why its cores are used, but it shows the assumption has to be checked site by site.",
+      "Zbigniew Jaworowski argued in the 1990s that cracking and chemical exchange during drilling deplete CO₂ in cores. Later studies found no such bias in cores drilled and stored by different methods, but his critique is the main historic objection.",
+    ],
+    net: "For the last few centuries this is one of the tightest reconstructions in climate science. The real 1750 value might be 275 or 285 ppm, but nothing suggests it was near today's levels.",
+  },
+  "co2-800k": {
+    kind: "rec", title: "CO₂ between about 180 and 300 ppm over 800,000 years",
+    how: "The same bubble method as the recent record, but using deep cores from very dry parts of Antarctica, chiefly EPICA Dome C (back to 800,000 years) and Vostok (420,000). Snow falls so slowly there that bubbles take thousands of years to seal off, so each sample is an average over several centuries, and the gas is thousands of years younger than the ice around it.",
+    trust: [
+      "Cores from Dome C, Vostok, Dome Fuji, Dronning Maud Land and Taylor Dome agree within a few ppm where their ages overlap, despite different sites, snowfall rates and labs.",
+      "The CO₂ swings line up with independent evidence of ice ages from ocean sediments, which have nothing to do with ice-core air.",
+      "Ocean-chemistry proxies (boron isotopes in plankton shells) give similar glacial and interglacial values, with larger error bars.",
+      "Even a brief spike is not completely hidden. A 100 ppm spike lasting 50 years, spread across a 1,000-year average, would still lift that stretch by about 5 ppm, and no such bumps appear.",
+    ],
+    doubt: [
+      "At Dome C the averaging window is centuries long. A spike that lasted only a few decades could be reduced to a bump within measurement noise, so the record cannot rule out short excursions above 300 ppm.",
+      "Over hundreds of thousands of years, CO₂ may slowly diffuse within deep ice, smoothing the oldest parts of the record further.",
+      "The gap between the age of the gas and the age of the ice (several thousand years in glacial periods) is modelled, not measured, so timing comparisons with temperature carry errors of centuries.",
+    ],
+    net: "Solid for the long-term range. Less certain for whether brief natural spikes ever happened, though a spike that big would need a huge carbon source that switched on and off within decades, and nothing natural is known to do that.",
+  },
+  "co2-deep": {
+    kind: "rec", title: "CO₂ highest in at least 2 million years; Pliocene comparison",
+    how: "Before 800,000 years ago there is almost no continuous ice. Scientists use ocean-sediment proxies: boron isotopes in the shells of tiny plankton (which record seawater acidity, and so CO₂), carbon isotopes in algal fats (alkenones), plus fossil leaf stomata and soil carbonates. Patches of very old \"blue ice\" in Antarctica's Allan Hills give snapshots back to about 2.7 million years, all below about 300 ppm.",
+    trust: [
+      "Several unrelated proxy types give similar values for the last few million years.",
+      "Boron-isotope CO₂ matches ice-core CO₂ where they overlap in the last 800,000 years.",
+      "The old blue-ice samples, although not a continuous record, are direct air and fall within the same range.",
+    ],
+    doubt: [
+      "Each proxy point has uncertainty of roughly ±30 to ±100 ppm, and points are often tens of thousands of years apart. A 2-million-year maximum is a statement about a sparse, noisy record.",
+      "Boron estimates depend on assumptions about seawater chemistry long ago; alkenone estimates depend on algal growth rates and cell sizes. Different assumptions move results by tens of ppm.",
+      "The Pliocene comparison (CO₂ about 360–420 ppm, 2.5–4 °C warmer) mixes a world that had millions of years to reach equilibrium with today's world, and the geography (ocean gateways, ice sheets, mountains) was different, so the warmth was not caused by CO₂ alone.",
+    ],
+    net: "Highly likely that today's CO₂ is unusual on a multi-million-year scale, but the exact numbers for the deep past have wide error bars.",
+  },
+
+  /* ---------- Past temperatures ---------- */
+  "paleo-temp": {
+    kind: "rec", title: "Temperatures of past climates",
+    how: "Each row combines many proxies. Ocean temperatures come from the chemistry of plankton shells (magnesium/calcium, oxygen isotopes), algal fats (alkenones, TEX86) and the species mix of plankton. Land temperatures come from pollen, lake sediments, cave formations and noble gases in groundwater. The records are dated, averaged into a global value, and often combined with climate models (data assimilation). The IPCC then assesses the spread of published estimates.",
+    trust: [
+      "Different proxy types with different chemistry give overlapping answers for the big events: the last ice age was several degrees colder, and the mid-Pliocene was warmer.",
+      "Physically consistent evidence supports the size of these changes: ice-age sea level was about 120 m lower, which needs a large cooling to grow that much ice.",
+      "The IPCC ranges are deliberately wide to cover disagreements between methods.",
+    ],
+    doubt: [
+      "Estimates of the last ice age disagree more than one range suggests. Tierney and colleagues (2020) found about −6.1 °C; Annan and colleagues (2022) found about −4.5 °C; older estimates were near −3 to −4 °C. The method matters a lot.",
+      "There is a known \"Holocene temperature conundrum\". Proxies such as Marcott (2013) and Kaufman (2020) show a warm period about 6,500 years ago followed by cooling, but models show steady warming. Some later work (Bova 2021, Osman 2021) argues the proxies mostly record summer warmth, and that the annual average was cooler then than in 1850–1900. If so, the Holocene \"warm peak\" in this chart may not have existed.",
+      "Last-interglacial estimates (125,000 years ago) suffer from dating uncertainty, so records that peaked at different times may be averaged as if simultaneous, which can understate or overstate the peak.",
+      "Every row is an average over centuries to millennia. A short warm spike would be smoothed away, so these are not like-for-like with a 10-year modern average.",
+    ],
+    net: "The direction and rough size of the big changes are well supported. Precise values, especially for the warm Holocene and the ice-age cooling, are genuinely contested.",
+  },
+  "paleo-rate": {
+    kind: "rec", title: "Rates of past change and \"warmest in 100,000 years\"",
+    how: "The rate comparisons divide a reconstructed change by the time it took. Leaving the last ice age, global reconstructions (such as Shakun and colleagues, 2012) show about 6 °C over about 10,000 years. The \"fastest in 2,000 years\" finding uses tree rings, corals and ice layers that can be dated to the year. \"Warmest in 100,000 years\" compares today's warmth with reconstructions of the warm period about 6,500 years ago and the last interglacial about 125,000 years ago.",
+    trust: [
+      "For the last 2,000 years, records with annual layers allow rates over 50 years to be compared fairly.",
+      "The deglacial warming is recorded in many independent archives and its total size and duration are well established.",
+      "Today's warming is driven by CO₂ that stays in the air for centuries, so it is unlikely to be a short spike that would be smoothed away in a future proxy record.",
+    ],
+    doubt: [
+      "Rapid natural jumps did happen regionally. During the last ice age, Greenland warmed 8–16 °C within a few decades many times (Dansgaard–Oeschger events). Whether any global rapid changes are hidden in smoothed records cannot be fully ruled out.",
+      "The deglacial rate is an average over a smoothed reconstruction; individual centuries could have been faster than 0.1 °C per century.",
+      "\"Warmest in 100,000 years\" compares a recent decade with multi-century averages from the past, and depends on the contested Holocene peak (see the past-climates chart). If that peak was higher than thought, the claim weakens; if lower, it strengthens.",
+    ],
+  },
+  "pages2k": {
+    kind: "rec", title: "Medieval warmth was regional; today's warming is 98% global",
+    how: "The PAGES 2k Consortium gathered about 700 records (tree rings, corals, ice cores, lake and marine sediments) from all continents and oceans. Neukom and colleagues (2019) used several statistical methods to map when each region was warmest over the last 2,000 years. They found the warmest 51-year period occurred in the late 20th century across more than 98% of the globe, while earlier warm and cold periods peaked at different times in different places.",
+    trust: [
+      "Seven different statistical methods gave the same pattern.",
+      "Independent evidence, including borehole temperatures and glacier advances and retreats, supports regionally scattered medieval warmth and a globally coherent modern warming.",
+      "The data and code are public, so the result has been reproduced and tested.",
+    ],
+    doubt: [
+      "Tree-ring reconstructions show a \"divergence problem\": since about 1960, some high-latitude tree-ring series stopped tracking measured warming. If trees under-record warmth now, they may have under-recorded medieval warmth too.",
+      "Regression methods tend to shrink past variability toward the calibration-period mean (shown statistically by von Storch and colleagues, 2004, and McShane and Wyner, 2011). Reconstructed past swings may be too small, making the present look more exceptional than it is.",
+      "Choosing records that correlate well with modern temperatures can bias reconstructions toward a flat past and a sharp recent rise. PAGES 2k tested this, but screening choices remain a common criticism.",
+      "Records are sparse in the Southern Hemisphere, the tropics and the open ocean, so \"98% of the globe\" relies on interpolation in many grid cells. Compilations such as Lüning and colleagues (2019) argue many local records show medieval warmth.",
+    ],
+  },
+
+  /* ---------- Human factors ---------- */
+  "emissions": {
+    kind: "est", title: "Greenhouse gas emissions by gas",
+    how: "Emissions are not measured at the smokestack. Fossil CO₂ is calculated from national energy statistics (how much coal, oil and gas was sold) times the carbon in each fuel. Land-use CO₂ comes from bookkeeping models of deforestation and regrowth. Methane, nitrous oxide and fluorinated gases come from inventories of farms, landfills, pipelines and industry. Everything is converted into CO₂-equivalent using each gas's 100-year warming potential.",
+    trust: [
+      "Fossil fuel sales are taxed and tracked closely, so fossil CO₂ is known to about ±5%.",
+      "The atmosphere gives a check: the measured yearly rise in CO₂, plus what oceans and land absorb, adds up to roughly the calculated emissions.",
+      "Satellites and air sampling (\"top-down\" estimates) give independent checks of methane and other gases.",
+    ],
+    doubt: [
+      "National statistics are revised. In 2015 China revised its coal consumption upward by over 10% for earlier years, a reminder that official numbers can be wrong.",
+      "Land-use CO₂ is uncertain by about ±50%.",
+      "Methane inventories disagree with satellite and air measurements. The International Energy Agency estimates oil and gas methane emissions are about 70% higher than governments report.",
+      "Converting to CO₂-equivalent with a 100-year factor is a choice. Over 20 years methane warms about three times more per tonne than the 100-year factor implies, so the size of each slice depends on the time frame chosen.",
+    ],
+  },
+  "erf": {
+    kind: "est", title: "Radiative forcing (how hard each factor pushes)",
+    how: "For greenhouse gases, forcing is calculated by running measured concentrations through detailed radiative transfer codes that track how each wavelength of infrared is absorbed, then adding quick atmospheric adjustments estimated with climate models. Aerosol, ozone, land-use, solar and volcanic forcings rely more heavily on models and reconstructed histories. The IGCC updates the IPCC method each year.",
+    trust: [
+      "Radiative transfer codes are tested against laboratory spectra and against what satellites and surface instruments see. Surface instruments have measured the CO₂ effect growing directly (Feldman and colleagues, 2015).",
+      "Satellites have detected the decline in outgoing infrared at greenhouse-gas wavelengths and an increasing total forcing (Harries 2001; Kramer and colleagues, 2021).",
+      "CO₂ forcing is known to about ±12%, which is small compared with its size.",
+    ],
+    doubt: [
+      "The \"effective\" adjustments added on top of the basic physics come from climate models, and models differ.",
+      "Aerosol forcing is very uncertain (see the aerosols note), and because it offsets greenhouse forcing, the net human total inherits that uncertainty.",
+      "The 1750 baseline depends on ice-core concentrations and reconstructed solar and volcanic histories.",
+      "The forcing chart looks precise because it shows central values; the 5–95% ranges in the bar chart are the honest picture.",
+    ],
+  },
+  "aerosol": {
+    kind: "est", title: "Aerosol cooling",
+    how: "Aerosol forcing combines emission inventories of sulfur dioxide, soot and other particles; satellite measurements of how hazy the air is and how bright clouds are; and climate models that calculate how particles reflect sunlight and change clouds. The cloud part (aerosols make clouds brighter and possibly longer-lived) is the hardest and contributes most of the uncertainty.",
+    trust: [
+      "The cooling effect is clear in natural experiments: ship tracks brighten clouds, volcanic eruptions cool the planet, and cleaner shipping fuel after 2020 was followed by measurably dimmer clouds over shipping lanes.",
+      "Satellite and model estimates broadly overlap, and a large review (Bellouin and colleagues, 2020) combined several independent lines of evidence.",
+    ],
+    doubt: [
+      "The range is wide: from about −0.4 to −2.0 W/m² in recent assessments. That is a factor of five.",
+      "Bjorn Stevens (2015) argued from early 20th-century warming that aerosol forcing cannot be stronger than about −1.0 W/m², which is at the weak end of the IPCC range.",
+      "Aerosol strength and climate sensitivity trade off: a strong aerosol cooling plus high sensitivity, or weak aerosol cooling plus low sensitivity, can both reproduce the historical temperature record. That makes aerosols the main reason sensitivity is hard to pin down from history alone.",
+      "The \"hidden 0.3–0.5 °C\" figure is a central estimate; the IPCC's likely range for cooling from non-greenhouse human factors runs from 0.0 to 0.8 °C.",
+    ],
+  },
+
+  /* ---------- Natural factors ---------- */
+  "tsi-recon": {
+    kind: "rec", title: "Solar output before satellites (and how satellites are stitched)",
+    how: "Satellites have measured total solar irradiance since 1978, but no single instrument has lasted the whole period, so the record is a composite of overlapping instruments. Before 1978, irradiance is reconstructed from sunspot counts and bright solar areas (faculae), extended further back with radioactive isotopes (carbon-14 and beryllium-10) that cosmic rays make in the atmosphere, which vary with solar activity.",
+    trust: [
+      "Physical models that build irradiance from observed sunspots and faculae reproduce the satellite-era measurements closely.",
+      "Sunspots and cosmogenic isotopes are independent records that agree on the timing of solar highs and lows.",
+      "Observations of Sun-like stars suggest the Sun's long-term changes are small.",
+    ],
+    doubt: [
+      "The satellite composites disagree. The ACRIM composite shows irradiance rising from 1986 to 1996; the PMOD composite shows no rise. The difference comes from how the 1989–1991 gap between instruments is bridged. The IPCC-recommended data are closer to PMOD.",
+      "Reconstructions of how much dimmer the Sun was in the Maunder Minimum (1645–1715) range from about 0.1 W/m² to about 6 W/m² (Shapiro and colleagues, 2011). Most recent work favours the small end, but this is a judgement about which models to trust.",
+      "The sunspot record itself was recalibrated in 2015, which removed an apparent 20th-century \"grand maximum\". That was a correction, but it shows the long-term record depends on choices about old observers.",
+      "Connolly, Soon and colleagues (2021) listed 16 solar reconstructions and found that some, combined with rural-only temperature records, could explain much of Northern Hemisphere warming. Mainstream researchers reply that the high-variability reconstructions are outdated and that the cooling stratosphere rules out a solar cause.",
+    ],
+  },
+  "volc-recon": {
+    kind: "rec", title: "Volcanic haze before satellites",
+    how: "Before 1979, stratospheric haze is reconstructed mainly from sulfate layers in Greenland and Antarctic ice cores. Sulfate deposited on both ice sheets points to a tropical eruption whose haze spread globally. The amount deposited is converted into haze thickness using relationships calibrated on well-observed eruptions such as Pinatubo, cross-checked with ground measurements of sunlight, brightness during lunar eclipses and historical accounts.",
+    trust: [
+      "Large eruptions such as Krakatoa (1883) are documented by direct sunlight measurements and many observers, and match the ice-core signals.",
+      "Ice-core timing has been tightened to within a year or two by matching to tree-ring cooling events (Sigl and colleagues, 2015).",
+      "Volcanic forcing averages out over decades, so errors in it matter little for the long-term trend.",
+    ],
+    doubt: [
+      "Converting sulfate on ice into global haze has uncertainty of roughly a factor of two for individual eruptions, because the height, latitude and season of each eruption change how much reaches the poles.",
+      "Small eruptions can be missed entirely, and two eruptions close together can be merged.",
+      "The quiet volcanic period of about 1920–1960 matters for explaining early 20th-century warming, so errors here affect how much of that warming is put down to natural causes.",
+    ],
+  },
+  "ohc": {
+    kind: "rec", title: "Ocean heat gained since 1971 (about 500 zettajoules)",
+    how: "Ocean heat content is calculated from millions of temperature profiles. Since about 2005, roughly 4,000 Argo floats have measured the top 2,000 m worldwide. Before that, the data came from ships: bottles, electronic probes and expendable bathythermographs (XBTs), concentrated on shipping routes and in the Northern Hemisphere. Statistical mapping fills the gaps, and the deep ocean below 2,000 m is estimated from repeated research-ship sections about once a decade.",
+    trust: [
+      "Several groups (in China, the US, Japan and Europe) using different gap-filling methods find similar long-term increases.",
+      "Sea-level rise from water expanding as it warms, measured by satellites and gravity missions, matches the heat gain.",
+      "Year-to-year changes in Earth's energy imbalance seen by the CERES satellites match changes in ocean heat.",
+    ],
+    doubt: [
+      "XBT probes needed large corrections for how fast they fall. Before these corrections (around 2008), ocean records showed an apparent warm bump in the 1970s–80s that turned out to be an instrument artefact. Corrections that large show how sensitive the early record is.",
+      "Before Argo, much of the Southern Ocean was barely sampled, so a large share of the early estimate is statistical infilling.",
+      "The deep ocean below 2,000 m (about half the ocean's volume) is sampled rarely, so its contribution is uncertain.",
+      "The CERES satellites cannot measure the absolute energy imbalance precisely, so their level is anchored to ocean heat data. Only the changes over time are an independent check.",
+      "A widely publicised 2018 estimate of ocean warming based on atmospheric oxygen had an error and was retracted, a reminder that big numbers here are hard to get right.",
+    ],
+  },
+  "sea-recon": {
+    kind: "rec", title: "Global sea level before 1993",
+    how: "Before satellite altimetry began in 1993, global sea level is reconstructed from a few hundred tide gauges, mostly in Europe, North America and Japan. Each gauge is corrected for the land moving up or down (from the rebound of land after the ice age, using models and, since the 1990s, GPS), and the gaps between gauges are filled using spatial patterns learned from the satellite era.",
+    trust: [
+      "Several long gauges, such as Amsterdam, Brest and Stockholm, show the rise on their own, without any global averaging.",
+      "Since 2005 the sea-level budget closes: thermal expansion (Argo floats) plus melting ice (gravity satellites) plus land water add up to the rise satellites see.",
+      "Independent reconstructions all show a 20th-century rise and a faster rate today.",
+    ],
+    doubt: [
+      "Reconstructions of the 20th-century rate disagree: about 1.1–1.2 mm per year (Hay 2015; Dangendorf 2017) versus about 1.7 mm per year (Church and White 2011). How much the rate has \"tripled\" depends on which one you use.",
+      "Corrections for land moving vertically are model-based and can be as large as the signal at some gauges.",
+      "Sea level has multidecadal swings (some studies suggest a cycle of about 60 years), and with few gauges, these can make acceleration look larger or smaller depending on the start and end dates.",
+      "The early satellite record (TOPEX-A, 1993–1998) was later corrected for instrument drift, which increased the calculated acceleration. The correction is well supported by comparisons with tide gauges, but critics point out that adjustments went in the direction of more acceleration.",
+    ],
+  },
+
+  /* ---------- Attribution ---------- */
+  "attribution": {
+    kind: "est", title: "How much warming is human-caused",
+    how: "Three methods are used. The Global Warming Index fits the observed temperature record with the warming expected from human and natural forcing, letting the data set how much each contributes. Optimal-fingerprint regression scales the spatial and time patterns of warming simulated by climate models for each cause until they best match observations. Constrained kriging starts with model results and updates them statistically with observations. The human-induced warming rate (about 0.27 °C per decade recently) is the slope of the human part, not of the raw temperature record.",
+    trust: [
+      "The three methods differ in assumptions, yet agree within about 0.1 °C.",
+      "The natural forcings (Sun and volcanoes) are small and themselves largely measured since the 1970s, so there is little room for a large natural contribution to the trend.",
+      "Physical fingerprints independent of the statistics (stratospheric cooling, more warming at night, extra infrared measured at CO₂ wavelengths) point the same way.",
+      "Total human-induced warming matches observed warming without needing an unknown extra factor.",
+    ],
+    doubt: [
+      "All three methods use climate models to estimate how much the climate varies on its own. If models underestimate slow natural variability, the human signal will look more certain than it is. Laepple and Huybers (2014) found models underestimate ocean temperature variability at multi-decade to century scales, compared with proxies.",
+      "Ross McKitrick (2021) argued the regression method at the core of optimal fingerprinting was used in a way that does not guarantee unbiased results. Later work, using corrected methods, found the main conclusions held, but the debate shows the statistics are not trivial.",
+      "The methods depend on the forcing history, including the uncertain aerosol forcing and the solar reconstructions (see those notes). A different solar record would change the split.",
+      "The methods are fitted to the same observed record they explain, so agreement with observations is partly built in.",
+    ],
+    net: "The human share being roughly all of the warming is robust to the choice of method. The precise split, and especially the recent rate, are more sensitive to assumptions.",
+  },
+  "species": {
+    kind: "est", title: "Warming by emitted substance",
+    how: "This takes each emitted substance and calculates all the warming or cooling it leads to, including indirect effects. For example, methane emissions also make ozone and stratospheric water vapour, and nitrogen oxides shorten methane's lifetime. A simple climate model (emulator), calibrated to complex models and observations, turns these into temperature.",
+    trust: [
+      "It is consistent with the concentration-based forcing estimates and with the total observed warming.",
+      "The chemistry links (methane to ozone, sulfur to sulfate) are well established in laboratory and field studies.",
+    ],
+    doubt: [
+      "Assigning indirect effects to a single emitted substance involves choices, especially for ozone and methane, where several substances interact.",
+      "The cooling from sulfur dioxide and the effects of carbon monoxide and VOCs inherit the large aerosol and chemistry uncertainties.",
+      "The result is only as good as the emulator, which is itself tuned to models.",
+    ],
+  },
+  "internal-var": {
+    kind: "est", title: "Natural ups and downs within the climate (±0.2 °C)",
+    how: "Internal variability is the climate's own fluctuations, such as El Niño and slow ocean cycles, without any outside push. Its likely contribution to warming since 1850–1900 is estimated from long climate-model simulations with no forcing changes, and from the leftover variability in observations after the forced trend is removed.",
+    trust: [
+      "Models reproduce El Niño and other observed cycles reasonably well.",
+      "Ocean heat content is rising, which rules out the surface warming simply by taking heat from the ocean.",
+    ],
+    doubt: [
+      "Instrumental records cover only two or three cycles of a 60–70 year ocean rhythm, too short to pin down its true size.",
+      "Some proxy comparisons suggest models underestimate natural variability over multiple decades and centuries (Laepple and Huybers, 2014). If true, ±0.2 °C may be too narrow.",
+      "The debate runs both ways: other researchers (for example Mann and colleagues, 2020) argue the Atlantic \"cycle\" is mostly a response to volcanic and pollution forcing, not an internal oscillation at all.",
+    ],
+  },
+  "hunga": {
+    kind: "est", title: "Hunga Tonga eruption forcing",
+    how: "The water vapour itself is measured by satellite (NASA's Microwave Limb Sounder), and the sulfate haze by satellite instruments that measure how much light it scatters. What is estimated is the resulting forcing, calculated with radiative transfer codes and climate models, and the effect on temperature.",
+    trust: [
+      "The amount of water injected is well measured, about 146 million tonnes, by several instruments.",
+      "Several independent model studies agree that the sulfate cooling roughly offset or outweighed the water's warming in the first two years.",
+    ],
+    doubt: [
+      "Studies disagree on the sign. Jenkins and colleagues (2023) suggested net warming; several later studies found net cooling. That is a real disagreement, not just a different size.",
+      "The water vapour also cooled the stratosphere and changed ozone, which changes the forcing in ways models handle differently.",
+      "Regional and seasonal effects may be larger than the global average suggests, so a near-zero global number can hide real local effects.",
+    ],
+  },
+  "ecs": {
+    kind: "est", title: "Climate sensitivity (warming per doubling of CO₂)",
+    how: "Climate sensitivity cannot be measured directly. The IPCC combines three lines of evidence: process understanding (how water vapour, clouds and ice respond to warming), the historical record (observed warming divided by forcing, adjusted for heat still going into the ocean), and past climates (how cold the ice age was given its lower CO₂). The combined best estimate is 3 °C, likely 2.5–4 °C.",
+    trust: [
+      "Three largely independent lines of evidence point to similar values (Sherwood and colleagues, 2020).",
+      "The basic water vapour feedback is well understood and observed by satellites.",
+      "The IPCC did not simply average climate models, and set aside the hottest-running models.",
+    ],
+    doubt: [
+      "Nic Lewis (2022) re-analysed the Sherwood assessment with different statistical priors and updated inputs and got a median of about 2.2 °C (likely 1.75–2.7 °C), below the IPCC range. The answer depends noticeably on analysis choices.",
+      "Energy-budget estimates from observed warming give lower values, about 1.5–2.2 °C. The IPCC raises them by arguing that today's warming pattern (a cool eastern Pacific) is temporary. That \"pattern effect\" correction comes from models, which themselves fail to reproduce the cool eastern Pacific trend (Seager and colleagues, 2019).",
+      "The past-climate estimate depends on how cold the ice age was, which is contested (about −4.5 °C versus −6 °C; see the past-climates note).",
+      "From the other side, Hansen and colleagues (2023) argue for about 4.8 °C, so the uncertainty runs both ways.",
+    ],
+  },
+
+  /* ---------- Future ---------- */
+  "scenarios": {
+    kind: "proj", title: "Projected warming by scenario",
+    how: "Each scenario specifies future emissions. The IPCC ran them through climate models (CMIP6), then constrained the results with the observed warming to date and its assessed climate sensitivity, using emulators. The ranges reflect uncertainty in how the climate responds, not in what people will do.",
+    trust: [
+      "Past projections have held up: Hausfather and colleagues (2020) found 14 of 17 model projections published between 1970 and 2007 matched later warming once actual emissions were accounted for.",
+      "Using observations to constrain the models removes much of the spread from the hottest and coolest models.",
+    ],
+    doubt: [
+      "Models share some biases. Most fail to reproduce observed cooling in the eastern Pacific and Southern Ocean; if those patterns persist, warming could be slower (or, once they reverse, faster) than projected.",
+      "The constrained ranges inherit the climate sensitivity assessment, which is debated (see that note).",
+      "Most models leave out permafrost carbon release and ice-sheet dynamics, so the upper ends may be too low.",
+      "Scenarios are assumptions, not forecasts. SSP5-8.5 in particular assumes a coal expansion that now looks unlikely.",
+    ],
+  },
+  "policy": {
+    kind: "proj", title: "Where current policies point (about 2.8 °C)",
+    how: "Analysts translate each country's current policies, and separately its pledges, into future emissions using energy-economic models, then run those emissions through a simple climate model. The 2.8 °C is a central value; the UNEP report gives a range around it.",
+    trust: [
+      "Several independent groups (UNEP, Climate Action Tracker, IEA and academic teams) produce similar numbers.",
+      "These estimates have come down over the past decade as renewables grew faster than expected, which suggests they respond to real-world data.",
+    ],
+    doubt: [
+      "\"Current policy\" assumes policies continue as written. Policies can be weakened or reversed (the United States rolled back several climate measures in 2025), or overachieved.",
+      "Energy models have repeatedly underestimated how fast solar and batteries would grow, which could make projections too pessimistic.",
+      "The climate response adds its own uncertainty, typically ±0.7 °C or more around the central value for the same emissions.",
+      "Long-term economic and population assumptions for 2100 are inherently speculative.",
+    ],
+  },
+  "extremes": {
+    kind: "proj", title: "Extremes at each level of warming",
+    how: "These come from climate model simulations (CMIP6) analysed by how often a once-a-decade event in the 1850–1900 climate happens at each level of global warming. The +1 °C row overlaps with today's observed climate and can be checked against weather records.",
+    trust: [
+      "The observed increase in heat extremes since the 1950s matches what models predict, and is among the clearest signals in climate data.",
+      "Warmer air holds about 7% more water vapour per °C, a basic physical law that underpins the heavy-rain numbers.",
+    ],
+    doubt: [
+      "Models underestimate some observed trends. Western European heat extremes have risen faster than models simulate (Vautard and colleagues, 2023), so some numbers may be too low.",
+      "Global models are too coarse to resolve thunderstorms, so short-duration heavy rain is less certain.",
+      "Drought depends on the definition used (soil moisture, rainfall, river flow) and on regional circulation changes that models disagree about.",
+      "Records of extremes are short and patchy in many regions, which limits how well the models can be tested.",
+    ],
+  },
+  "glacial": {
+    kind: "proj", title: "Next ice age at least 50,000 years away",
+    how: "Ganopolski and colleagues (2016) used a model of intermediate complexity and the relationship between summer sunshine and CO₂ at the start of past ice ages to find a threshold for when a new ice age starts. Earth's orbit is currently nearly circular, so summer sunshine changes little for tens of thousands of years.",
+    trust: [
+      "The orbital calculations are precise astronomy.",
+      "The threshold reproduces the timing of past ice-age onsets, and today's orbit is similar to that of a long interglacial about 400,000 years ago.",
+    ],
+    doubt: [
+      "The threshold is fitted to only a handful of past ice-age onsets.",
+      "William Ruddiman's \"early anthropogenic\" hypothesis argues that early farming raised CO₂ and methane enough to prevent a glaciation that would have begun a few thousand years ago. This is debated, but if right, the natural timing would be quite different.",
+    ],
+  },
+};
+
+/* ---------- Popover behaviour ---------- */
+(function () {
+  "use strict";
+  const N = window.INFERRED;
+  const KIND_LABEL = { rec: "Inferred · reconstructed", est: "Inferred · estimated", proj: "Projected" };
+  const pop = document.createElement("div");
+  pop.className = "inf-pop";
+  pop.id = "inf-pop";
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-modal", "false");
+  pop.hidden = true;
+  document.body.appendChild(pop);
+
+  let anchor = null, pinned = false, closeTimer = 0;
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const sheet = () => window.innerWidth < 640;
+
+  function render(key) {
+    const n = N[key];
+    if (!n) return false;
+    const li = (a) => a.map((t) => `<li>${t}</li>`).join("");
+    pop.innerHTML = `
+      <div class="inf-pop-head">
+        <span class="kind ${n.kind}">${KIND_LABEL[n.kind]}</span>
+        <button type="button" class="inf-close" aria-label="Close">×</button>
+      </div>
+      <h4 id="inf-pop-title">${n.title}</h4>
+      <div class="inf-pop-body">
+        <section><h5>How it's inferred</h5><p>${n.how}</p></section>
+        <section><h5>Why it's believed to be accurate</h5><ul>${li(n.trust)}</ul></section>
+        <section class="inf-doubt"><h5>Strongest reasons for skepticism</h5><ul>${li(n.doubt)}</ul></section>
+        ${n.net ? `<section><h5>Bottom line</h5><p>${n.net}</p></section>` : ""}
+      </div>`;
+    pop.setAttribute("aria-labelledby", "inf-pop-title");
+    pop.querySelector(".inf-close").addEventListener("click", () => close(true));
+    return true;
+  }
+
+  function place() {
+    if (!anchor || pop.hidden) return;
+    if (sheet()) { pop.classList.add("sheet"); pop.style.left = pop.style.top = ""; return; }
+    pop.classList.remove("sheet");
+    const r = anchor.getBoundingClientRect();
+    const w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight, m = 10;
+    let left = Math.min(Math.max(m, r.left), vw - w - m);
+    let top = r.bottom + 8;
+    if (top + h > vh - m && r.top - 8 - h > 60) top = r.top - 8 - h;
+    top = Math.max(60, Math.min(top, vh - h - m));
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+
+  function open(el, pin) {
+    clearTimeout(closeTimer);
+    const key = el.dataset.inf;
+    if (anchor === el && !pop.hidden) { if (pin) pinned = true; return; }
+    if (!render(key)) return;
+    if (anchor) anchor.setAttribute("aria-expanded", "false");
+    anchor = el; pinned = !!pin;
+    el.setAttribute("aria-expanded", "true");
+    pop.hidden = false;
+    pop.scrollTop = 0;
+    const body = pop.querySelector(".inf-pop-body"); if (body) body.scrollTop = 0;
+    place();
+    if (pin && (sheet() || !finePointer.matches)) pop.querySelector(".inf-close").focus({ preventScroll: true });
+  }
+
+  function close(returnFocus) {
+    clearTimeout(closeTimer);
+    if (pop.hidden) return;
+    pop.hidden = true;
+    pinned = false;
+    if (anchor) {
+      anchor.setAttribute("aria-expanded", "false");
+      if (returnFocus) anchor.focus({ preventScroll: true });
+    }
+    anchor = null;
+  }
+  const closeSoon = () => { if (pinned) return; clearTimeout(closeTimer); closeTimer = setTimeout(() => close(false), 220); };
+
+  function init(el) {
+    if (el.dataset.infReady) return;
+    el.dataset.infReady = "1";
+    if (el.tagName !== "BUTTON") { el.setAttribute("role", "button"); el.tabIndex = 0; }
+    el.setAttribute("aria-haspopup", "dialog");
+    el.setAttribute("aria-expanded", "false");
+    el.setAttribute("aria-controls", "inf-pop");
+    el.removeAttribute("title");
+    const n = N[el.dataset.inf];
+    if (n && !el.getAttribute("aria-label")) el.setAttribute("aria-label", `${el.textContent.trim()}: ${n.title}. Show how it is inferred and the case for and against it`);
+  }
+  const scan = (root) => root.querySelectorAll("[data-inf]").forEach(init);
+  scan(document);
+  new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.nodeType === 1) { if (n.matches("[data-inf]")) init(n); scan(n); } }))).observe(document.body, { childList: true, subtree: true });
+
+  // Click or tap pins the note open; a second click on the same marker closes it.
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-inf]");
+    if (el) {
+      e.preventDefault(); e.stopPropagation();
+      if (anchor === el && !pop.hidden && pinned) close(false); else open(el, true);
+      return;
+    }
+    if (!pop.hidden && !pop.contains(e.target)) close(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !pop.hidden) { close(true); return; }
+    const el = e.target.closest && e.target.closest("[data-inf]");
+    if (el && el.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(el, true); }
+  });
+  // Hover previews on devices with a mouse.
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse" || !finePointer.matches) return;
+    const el = e.target.closest("[data-inf]");
+    if (el) { if (!pinned || anchor === el) open(el, false); }
+    else if (pop.contains(e.target)) clearTimeout(closeTimer);
+  });
+  document.addEventListener("pointerout", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const from = e.target.closest("[data-inf]") || (pop.contains(e.target) ? pop : null);
+    if (!from) return;
+    const to = e.relatedTarget;
+    if (to && (pop.contains(to) || (anchor && anchor.contains(to)))) return;
+    closeSoon();
+  });
+  window.addEventListener("resize", place);
+  window.addEventListener("scroll", () => { if (!pop.hidden && !sheet()) { if (pinned) place(); else close(false); } }, { passive: true });
 })();
 
 </script>
