@@ -249,3 +249,30 @@ h4 .kind { margin-left: 6px; }
 .kinds-grid > div { display: grid; gap: 6px; align-content: start; }
 .kinds-grid p { font-size: 0.85rem; color: var(--fg-2); line-height: 1.5; }
 .viz-shadelabel { fill: var(--fg-3); font-family: var(--font-body); font-size: 10.5px; font-style: italic; }
+
+/* Inferred markers: chart labels and in-text chips that open a note */
+button.kind { background: none; font-family: var(--font-mono); cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; }
+button.kind::after { content: "?"; display: inline-grid; place-items: center; width: 12px; height: 12px; margin-left: 1px; border-radius: 50%; border: 1px solid currentColor; font-size: 9px; font-weight: 700; line-height: 1; letter-spacing: 0; }
+button.kind:hover, button.kind[aria-expanded="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
+.inf { display: inline-flex; align-items: center; gap: 3px; margin: 0 1px; padding: 0 5px; border: 1px dashed currentColor; border-radius: 4px; background: none; font-family: var(--font-mono); font-size: 0.66em; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; line-height: 1.55; vertical-align: 0.15em; white-space: nowrap; cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; }
+.inf::after { content: "?"; font-weight: 700; }
+.inf.rec { color: var(--k-rec); }
+.inf.est { color: var(--k-est); border-style: dotted; }
+.inf.proj { color: var(--k-proj); border-style: solid; }
+.inf:hover, .inf[aria-expanded="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
+/* Give small markers a finger-sized hit area on touch screens without changing their look */
+@media (pointer: coarse) { .inf { position: relative; } .inf::before { content: ""; position: absolute; inset: -10px -4px; } button.kind { padding: 3px 8px; } }
+.hyp summary .verdict .inf { font-size: 0.62rem; margin-left: 2px; }
+
+.inf-pop { position: fixed; z-index: 50; width: min(460px, calc(100vw - 20px)); max-height: min(70vh, 640px); display: flex; flex-direction: column; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 40px rgb(0 0 0 / 0.22); font-size: 0.86rem; line-height: 1.5; }
+.inf-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 10px 0 16px; }
+.inf-pop h4 { padding: 6px 16px 8px; font-size: 1.02rem; border-bottom: 1px solid var(--line); }
+.inf-close { width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: var(--fg-3); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.inf-close:hover { background: var(--surface-2); color: var(--fg); }
+.inf-pop-body { overflow-y: auto; overscroll-behavior: contain; padding: 10px 16px 14px; display: grid; gap: 12px; }
+.inf-pop h5 { margin: 0 0 4px; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg-3); }
+.inf-pop p, .inf-pop li { color: var(--fg-2); }
+.inf-pop ul { margin: 0; padding-left: 1.1em; display: grid; gap: 5px; }
+.inf-pop .inf-doubt { border-left: 3px solid var(--caution); padding-left: 10px; margin-left: -13px; }
+.inf-pop .inf-doubt h5 { color: var(--caution); }
+.inf-pop.sheet { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 78vh; border-radius: 14px 14px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }

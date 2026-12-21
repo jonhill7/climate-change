@@ -525,7 +525,7 @@
     setText("#st-temp-d", `${t[0]} vs 1850–1900. ${max[0] === t[0] ? "The warmest year on record." : `Record so far: ${max[0]} at ${f2(max[1])} °C.`}`);
     const c = D.co2_monthly[D.co2_monthly.length - 1];
     $("#st-co2").innerHTML = `${c[1].toFixed(1)}<small>ppm</small>`;
-    setText("#st-co2-d", `${ymLabel(monthToX(c[0]))}. About 278 ppm before industrialization.`);
+    $("#st-co2-d").innerHTML = `${ymLabel(monthToX(c[0]))}. About 278 ppm before industrialization <button type="button" class="inf rec" data-inf="co2-ice">inferred</button>.`;
     const H = headline();
     $("#st-human").innerHTML = `${f2(H.ant[1])}<small>°C</small>`;
     setText("#st-human-d", `${H.year}, 5–95% range ${plain(H.ant[0])} to ${plain(H.ant[2])} °C. Natural forcing: ${f2(H.nat[1])} °C.`);
@@ -552,10 +552,14 @@
     { key: "tsi", name: "Solar irradiance and volcanic aerosol", kinds: ["obs", "rec"], provider: "IGCC forcing time series", latest: () => String(lastOf(D.tsi)[0]) },
     { key: "fixed", name: "Projections, paleoclimate ranges, extremes", kinds: ["proj", "rec"], provider: "IPCC AR6 (2021), UNEP (2025)", latest: () => "Published assessments" },
   ];
-  const KIND = { obs: '<span class="kind obs">Measured</span>', rec: '<span class="kind rec">Reconstructed</span>', est: '<span class="kind est">Estimated</span>', proj: '<span class="kind proj">Projected</span>' };
+  // Inferred kinds open a note (site/inferred.js); each dataset points at the note that fits it.
+  const KIND_LABEL = { rec: "Inferred · reconstructed", est: "Inferred · estimated", proj: "Projected" };
+  const INF_FOR = { erf: { est: "erf", rec: "co2-ice" }, attr: { est: "attribution" }, sea: { rec: "sea-recon" }, ocean: { rec: "ohc" }, tsi: { rec: "tsi-recon" }, fixed: { proj: "scenarios", rec: "paleo-temp" } };
+  const KIND = (k, key) => k === "obs" ? '<span class="kind obs">Measured</span>'
+    : `<button type="button" class="kind ${k}" data-inf="${(INF_FOR[key] || {})[k] || "g-" + k}">${KIND_LABEL[k]}</button>`;
   function drawStatus() {
     const chip = (st) => (st === "live" ? '<span class="chip live">live</span>' : st === "snap" ? `<span class="chip snap">snapshot ${S.built}</span>` : '<span class="chip">published values</span>');
-    $("#data-table tbody").innerHTML = DATASETS.map((d) => `<tr><td>${d.name}</td><td><div class="kind-row">${(d.kinds || []).map((k) => KIND[k]).join("")}</div></td><td>${d.provider}</td><td class="n">${d.latest()}</td><td>${chip(status[d.key] || "fixed")}</td></tr>`).join("");
+    $("#data-table tbody").innerHTML = DATASETS.map((d) => `<tr><td>${d.name}</td><td><div class="kind-row">${(d.kinds || []).map((k) => KIND(k, d.key)).join("")}</div></td><td>${d.provider}</td><td class="n">${d.latest()}</td><td>${chip(status[d.key] || "fixed")}</td></tr>`).join("");
     const map = { igcc: "igcc", co2: "co2", attr: "attr", sea: "sea" };
     $$("[data-status]").forEach((n) => {
       const st = status[map[n.dataset.status]];
